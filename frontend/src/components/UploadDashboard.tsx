@@ -15,7 +15,7 @@ const FEATURE_CARDS = [
     description: "Neat headings, bullets, concept blocks, and timestamp anchors your brain can actually scan later.",
     accent: "accent-orange",
     span: "span-4",
-    preview: ["## Key concepts", "- Signal flow", "- Example breakdown"],
+    preview: ["Key concepts", "• Signal flow", "• Example breakdown"],
   },
   {
     index: "02 / Summary",
@@ -477,30 +477,6 @@ export default function UploadDashboard({ onJobCreated }: Props) {
             <p style={{ marginTop: 16, color: "var(--ink-soft)", maxWidth: 360, lineHeight: 1.6 }}>
               Made for students who want one place for notes, cards, quizzes, and timestamped answers instead of five disconnected tools.
             </p>
-          </div>
-          <div>
-            <h4>Stuff</h4>
-            <ul>
-              <li>Features</li>
-              <li>Pricing</li>
-              <li>Changelog</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Team</h4>
-            <ul>
-              <li>About</li>
-              <li>Blog</li>
-              <li>Careers</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Fine print</h4>
-            <ul>
-              <li>Privacy</li>
-              <li>Terms</li>
-              <li>Cookies</li>
-            </ul>
           </div>
         </div>
       </footer>

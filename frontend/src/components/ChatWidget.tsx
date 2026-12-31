@@ -11,39 +11,43 @@ type Message = {
 
 const FAQS = [
   {
-    match: ["what does this app do", "what is this", "what does notesynth do"],
+    match: ["flashcard", "mcq", "quiz"],
     answer:
-      "NoteSynth turns lecture audio into usable study material. Upload a file or record live, then it generates notes, summaries, flashcards, MCQs, and Q&A with timestamps tied back to the source audio.",
+      "Both are written from your lecture. Flashcards have a question on the front, the answer on the back, and an easy, medium, or hard tag. MCQs give four options, then show the correct answer with an explanation. Each one lists the timestamps it came from.",
   },
   {
-    match: ["how do i use", "how to use", "how does this work"],
+    match: ["ask a question", "ask the lecture", "ask about", "q&a"],
     answer:
-      "Start on the upload workspace, choose a file or record audio, then let the pipeline process it. Once the job finishes, you can switch between notes, summary, flashcards, MCQs, and Q&A from the results dashboard.",
-  },
-  {
-    match: ["upload", "supported file", "file types"],
-    answer:
-      "You can upload common lecture formats like MP3, M4A, WAV, FLAC, WEBM, OGG, and MP4 audio. Drag and drop works, and the recorder is there for quick capture on desktop or mobile.",
+      "Process a lecture, then open the Q&A tab and type your question in the box at the top. Answers come only from that lecture, with timestamps. If the lecture does not cover it, NoteSynth says so. This help chat only answers questions about using the app.",
   },
   {
     match: ["dashboard", "navigate", "results"],
     answer:
-      "The results area is organized by output type. The left side keeps job context and transcript stats, while the main panel lets you switch between notes, summary, flashcards, MCQs, and timestamped Q&A.",
+      "Use the tabs to switch between notes, summary, flashcards, MCQs, and Q&A. Your lecture details and the full transcript are next to them, and New lecture takes you back to the upload page.",
   },
   {
-    match: ["pricing", "plans", "cost"],
+    match: ["what does this app do", "what is this", "what does notesynth do"],
     answer:
-      "Pricing is still a placeholder in this build. Right now the product message is free-to-start, and the UI is ready for a future plans page or billing integration when you want to add one.",
+      "NoteSynth turns lecture audio into study material. Upload a file or record live, and it creates notes, a summary, flashcards, MCQs, and Q&A with timestamps from the audio.",
   },
   {
-    match: ["support", "contact", "help"],
+    match: ["not working", "error", "troubleshoot", "problem", "failed", "stuck"],
     answer:
-      "For now, support routes through the in-app feedback panel. You can leave a rating and a message there, and the component is structured so you can later wire it to email, a CRM, or a support inbox.",
+      "Try uploading the file again. If you are recording, check that your browser is allowed to use the microphone. Long lectures can take several minutes to transcribe.",
   },
   {
-    match: ["not working", "error", "troubleshoot", "problem"],
+    match: ["how do i use", "how to use", "how does this work"],
     answer:
-      "If something feels off, try a fresh upload, check microphone permissions for recording, and confirm your backend API URL is set correctly. If the issue persists, leave a feedback note with the steps you took so it is easier to trace.",
+      "Upload a lecture or record one, then wait while it is transcribed. When it finishes, you can switch between notes, summary, flashcards, MCQs, and Q&A.",
+  },
+  {
+    match: ["upload", "record", "supported file", "file types"],
+    answer:
+      "Drag a file into the upload box or click it to browse. MP3, M4A, WAV, FLAC, WEBM, OGG, and MP4 all work. You can also switch to Record audio and record in your browser.",
+  },
+  {
+    match: ["pricing", "price", "plans", "cost"],
+    answer: "NoteSynth is a student project and has no paid plans.",
   },
 ];
 
@@ -51,7 +55,7 @@ const STARTER_MESSAGES: Message[] = [
   {
     id: "welcome",
     role: "bot",
-    text: "Hey - I can answer basic NoteSynth questions about uploads, navigation, outputs, pricing placeholders, and support.",
+    text: "Hey - I can help you use NoteSynth. To ask about a lecture, use the Q&A tab after it has been processed.",
   },
 ];
 
@@ -66,7 +70,7 @@ function getReply(input: string): string {
   const normalized = input.toLowerCase().trim();
   const hit = FAQS.find((faq) => faq.match.some((phrase) => normalized.includes(phrase)));
   if (hit) return hit.answer;
-  return "I can help with uploads, recording, dashboard navigation, notes, flashcards, MCQs, Q&A, support, and placeholder pricing. Try asking one of the quick prompts below.";
+  return "I can only help with using the app: uploads, recording, results, flashcards, MCQs, and Q&A. To ask about your lecture, use the Q&A tab.";
 }
 
 export default function ChatWidget() {
@@ -169,7 +173,7 @@ export default function ChatWidget() {
             <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 12, marginTop: 16 }}>
               <input
                 className="chat-input"
-                placeholder="Ask about uploads, notes, Q&A, support..."
+                placeholder="Ask how to use NoteSynth"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
               />
