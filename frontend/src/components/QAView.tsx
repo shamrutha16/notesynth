@@ -25,7 +25,7 @@ export default function QAView({ pairs }: Props) {
       <div style={{ marginBottom: 20 }}>
         <div className="section-kicker">Q&amp;A</div>
         <h2 style={{ marginTop: 12, fontFamily: "Syne, sans-serif", fontWeight: 800, fontSize: "clamp(1.5rem, 2.5vw, 2rem)", textTransform: "uppercase", lineHeight: 1.15 }}>
-          Ask the lecture anything.
+          Practice questions.
         </h2>
         <p style={{ marginTop: 10, color: "var(--ink-soft)", fontSize: "1rem" }}>
           Every answer stays tied to source timestamps so the model does not get to freestyle.

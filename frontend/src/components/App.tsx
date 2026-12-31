@@ -13,10 +13,9 @@ type AppState = "upload" | "processing" | "results";
 
 const TICKER_ITEMS = [
   "NEW: Live recording",
-  "10K+ students",
+  "Whole-lecture notes",
   "Timestamped Q&A",
-  "Export anywhere",
-  "Free tier",
+  "Flashcards + MCQs",
   "Made with caffeine",
 ];
 

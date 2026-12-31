@@ -31,7 +31,7 @@ const FEATURE_CARDS = [
     description: "Generate flashcards directly from the lecture, with difficulty tags and source timestamps.",
     accent: "accent-cyan",
     span: "span-4",
-    preview: ["48 cards", "easy / medium / hard", "source-linked"],
+    preview: ["24 cards", "easy / medium / hard", "source-linked"],
   },
   {
     index: "04 / MCQs",
@@ -43,11 +43,11 @@ const FEATURE_CARDS = [
   },
   {
     index: "05 / Q&A",
-    title: "Ask the lecture anything",
-    description: "Search the content in plain English and trace the answer back to where it appeared in the audio.",
+    title: "Practice Q&A with sources",
+    description: "Question and answer pairs written from the lecture, each linked to where it came up in the audio.",
     accent: "accent-mint",
     span: "span-6",
-    preview: ["timestamped answers", "topic lookup", "study-safe grounding"],
+    preview: ["practice questions", "full answers", "source timestamps"],
   },
 ];
 
@@ -55,24 +55,6 @@ const STEPS = [
   { number: "01", title: "DROP IT", description: "MP3, WAV, M4A, FLAC, or a fresh recording from the built-in recorder." },
   { number: "02", title: "WE COOK", description: "Transcribe, chunk, embed, and generate study material without touching your backend." },
   { number: "03", title: "YOU LEARN", description: "Review notes, summary, flashcards, MCQs, and Q&A from one results workspace." },
-];
-
-const QUOTES = [
-  {
-    body: "Replaced the scattered study flow. Notes, cards, and timestamped Q&A finally live in one place.",
-    author: "Maya R.",
-    title: "PhD candidate",
-  },
-  {
-    body: "Recording live and getting MCQs right after class is unfair in the best way.",
-    author: "Devon K.",
-    title: "CS undergrad",
-  },
-  {
-    body: "The output feels organized enough to use immediately instead of needing a cleanup lap.",
-    author: "Aisha N.",
-    title: "Exam prep mode",
-  },
 ];
 
 export default function UploadDashboard({ onJobCreated }: Props) {
@@ -234,7 +216,7 @@ export default function UploadDashboard({ onJobCreated }: Props) {
                 <Icon name="cards" size={18} />
               </div>
               <h4 style={{ marginTop: 10, fontSize: "1.05rem", fontWeight: 800 }}>Flashcards</h4>
-              <p style={{ marginTop: 8, fontSize: "1.4rem", fontWeight: 800 }}>48 cards</p>
+              <p style={{ marginTop: 8, fontSize: "1.4rem", fontWeight: 800 }}>24 cards</p>
             </div>
             <div className="preview-chip" style={{ background: "var(--pink)" }}>
               <div style={{ color: "var(--ink-soft)" }}>
@@ -248,33 +230,13 @@ export default function UploadDashboard({ onJobCreated }: Props) {
       </section>
 
       <section className="proof-row">
-        <div className="section-kicker">Loved by nerds at</div>
+        <div className="section-kicker">Built with</div>
         <div className="proof-brands">
-          <span>STANFORD</span>
-          <span>MIT</span>
-          <span>IIT</span>
-          <span>BERKELEY</span>
-          <span>OXFORD</span>
-          <span>ETH</span>
-        </div>
-      </section>
-
-      <section className="metrics-grid">
-        <div className="metric-card" style={{ background: "var(--yellow)" }}>
-          <h3>10K+</h3>
-          <p>Students</p>
-        </div>
-        <div className="metric-card" style={{ background: "var(--cyan)" }}>
-          <h3>1.2M</h3>
-          <p>Lectures</p>
-        </div>
-        <div className="metric-card" style={{ background: "var(--panel)" }}>
-          <h3>98%</h3>
-          <p>Recall Up</p>
-        </div>
-        <div className="metric-card" style={{ background: "var(--panel)" }}>
-          <h3>150+</h3>
-          <p>Unis</p>
+          <span>WHISPER</span>
+          <span>OPENAI</span>
+          <span>CHROMADB</span>
+          <span>FASTAPI</span>
+          <span>NEXT.JS</span>
         </div>
       </section>
 
@@ -418,8 +380,8 @@ export default function UploadDashboard({ onJobCreated }: Props) {
               <span style={{ color: "var(--ink-soft)" }}>Shared workflow</span>
             </div>
             <div className="mini-stat" style={{ background: "rgba(245, 139, 192, 0.22)" }}>
-              <strong style={{ display: "block", fontSize: "1.6rem" }}>RAG</strong>
-              <span style={{ color: "var(--ink-soft)" }}>Grounded answers</span>
+              <strong style={{ display: "block", fontSize: "1.6rem" }}>00:00</strong>
+              <span style={{ color: "var(--ink-soft)" }}>Source timestamps</span>
             </div>
             <div className="mini-stat" style={{ background: "rgba(141, 226, 184, 0.22)" }}>
               <strong style={{ display: "block", fontSize: "1.6rem" }}>AI</strong>
@@ -476,23 +438,6 @@ export default function UploadDashboard({ onJobCreated }: Props) {
               <div className="step-number">{step.number}</div>
               <h3 style={{ marginTop: 18, fontSize: "1.6rem", fontWeight: 800 }}>{step.title}</h3>
               <p style={{ marginTop: 12, color: "var(--ink-soft)", lineHeight: 1.6 }}>{step.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-block">
-        <div className="section-kicker">Receipts</div>
-        <h2 className="section-title">What the kids say.</h2>
-        <div className="quotes-grid">
-          {QUOTES.map((quote) => (
-            <article key={quote.author} className="quote-card">
-              <div className="quote-mark">"</div>
-              <p style={{ marginTop: 12, color: "var(--ink)", fontSize: "1.06rem", lineHeight: 1.65 }}>{quote.body}</p>
-              <div style={{ marginTop: 18 }}>
-                <strong>{quote.author}</strong>
-                <div style={{ marginTop: 4, color: "var(--ink-soft)" }}>{quote.title}</div>
-              </div>
             </article>
           ))}
         </div>
