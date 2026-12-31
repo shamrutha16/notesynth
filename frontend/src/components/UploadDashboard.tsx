@@ -43,11 +43,11 @@ const FEATURE_CARDS = [
   },
   {
     index: "05 / Q&A",
-    title: "Practice Q&A with sources",
-    description: "Question and answer pairs written from the lecture, each linked to where it came up in the audio.",
+    title: "Ask the lecture anything",
+    description: "Ask in plain English and trace the answer back to where it appeared in the audio.",
     accent: "accent-mint",
     span: "span-6",
-    preview: ["practice questions", "full answers", "source timestamps"],
+    preview: ["ask your own questions", "practice questions", "source timestamps"],
   },
 ];
 

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict
 from enum import Enum
 from datetime import datetime
@@ -113,3 +113,19 @@ class ProcessingJob(BaseModel):
 class GenerateRequest(BaseModel):
     job_id: str
     output_types: List[OutputType] = Field(default_factory=lambda: list(OutputType))
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+    @field_validator("question", mode="before")
+    @classmethod
+    def _strip(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
+
+class AskResponse(BaseModel):
+    question: str
+    answer: str
+    answered: bool  # False when the lecture does not cover the question
+    source_timestamps: List[Dict] = Field(default_factory=list)

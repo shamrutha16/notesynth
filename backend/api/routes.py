@@ -3,9 +3,11 @@ import logging
 from pathlib import Path
 from typing import Optional
 from fastapi import APIRouter, UploadFile, File, HTTPException, Form
+from core.ask import RetrievalUnavailable, answer_question
 from core.config import settings
+from core.generation import llm_available
 from core.jobstore import create_job, get_job, get_output, get_transcript
-from models.schemas import ProcessingJob, OutputType, JobStatus
+from models.schemas import AskRequest, AskResponse, ProcessingJob, OutputType, JobStatus
 from tasks.processing import start_processing_background
 
 logger = logging.getLogger(__name__)
@@ -80,3 +82,23 @@ async def job_output(job_id: str, output_type: str):
     if not out:
         raise HTTPException(202, f"'{output_type}' not generated yet")
     return out
+
+
+# Plain "def": FastAPI runs it in a worker thread, so the blocking LLM call
+# does not stall other requests.
+@router.post("/jobs/{job_id}/ask", response_model=AskResponse)
+def ask_lecture(job_id: str, body: AskRequest):
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(404, "Job not found")
+    if job.status not in [JobStatus.COMPLETED, JobStatus.GENERATING]:
+        raise HTTPException(409, f"Lecture is not ready yet. Status: {job.status.value}")
+    if not llm_available():
+        raise HTTPException(503, "No LLM API key configured on the server")
+    try:
+        return answer_question(job_id, body.question)
+    except RetrievalUnavailable as e:
+        raise HTTPException(503, f"{e}. Please try again.")
+    except Exception as e:
+        logger.error(f"Ask failed for job {job_id}: {e}", exc_info=True)
+        raise HTTPException(502, "Could not answer right now. Please try again.")

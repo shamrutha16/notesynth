@@ -77,8 +77,8 @@ def retrieve_relevant_chunks(job_id: str, query: str, top_k: int = None) -> List
         results = collection.query(query_texts=[query], n_results=min(top_k, count), include=["documents", "metadatas", "distances"])
         chunks = []
         if results and results["documents"]:
-            for doc, meta, dist in zip(results["documents"][0], results["metadatas"][0], results["distances"][0]):
-                chunks.append({"text": doc, "start_time": meta.get("start_time", 0), "end_time": meta.get("end_time", 0), "score": 1 - dist})
+            for chunk_id, doc, meta, dist in zip(results["ids"][0], results["documents"][0], results["metadatas"][0], results["distances"][0]):
+                chunks.append({"chunk_id": chunk_id, "text": doc, "start_time": meta.get("start_time", 0), "end_time": meta.get("end_time", 0), "score": 1 - dist})
         chunks.sort(key=lambda x: x["start_time"])
         return chunks
     except Exception as e:

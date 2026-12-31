@@ -1,3 +1,5 @@
+from __future__ import annotations  # "dict | None" hints on Python 3.9
+
 import json
 import threading
 from datetime import datetime

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { GeneratedOutput, Job, getOutput, getTranscript } from "@/lib/api";
+import { AskAnswer, GeneratedOutput, Job, getOutput, getTranscript } from "@/lib/api";
 import FlashcardsView from "./FlashcardsView";
 import Icon from "./Icon";
 import MCQsView from "./MCQsView";
@@ -36,6 +36,7 @@ export default function ResultsDashboard({ job, onReset }: Props) {
   const [outputs, setOutputs] = useState<Record<string, GeneratedOutput | null>>({});
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   const [transcript, setTranscript] = useState<{ segments: TranscriptSegment[] } | null>(null);
+  const [answers, setAnswers] = useState<AskAnswer[]>([]); // kept here so they survive tab switches
   const [transcriptOpen, setTranscriptOpen] = useState(false);
 
   useEffect(() => {
@@ -192,7 +193,9 @@ export default function ResultsDashboard({ job, onReset }: Props) {
           ))}
         </div>
 
-        {isLoading ? (
+        {activeTab === "qa" ? (
+          <QAView jobId={job.job_id} pairs={outputs.qa?.qa_pairs ?? []} answers={answers} setAnswers={setAnswers} />
+        ) : isLoading ? (
           <LoadingState />
         ) : currentOutput ? (
           <>
@@ -202,7 +205,6 @@ export default function ResultsDashboard({ job, onReset }: Props) {
             )}
             {activeTab === "flashcards" && currentOutput.flashcards && <FlashcardsView flashcards={currentOutput.flashcards} />}
             {activeTab === "mcqs" && currentOutput.mcqs && <MCQsView mcqs={currentOutput.mcqs} />}
-            {activeTab === "qa" && currentOutput.qa_pairs && <QAView pairs={currentOutput.qa_pairs} />}
           </>
         ) : (
           <EmptyState type={activeTab} />

@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { QAPair, formatTimestamp } from "@/lib/api";
+import { Dispatch, SetStateAction, useState } from "react";
+import { AskAnswer, QAPair, formatTimestamp } from "@/lib/api";
+import AskLecture from "./AskLecture";
 import Icon from "./Icon";
 
 interface Props {
+  jobId: string;
   pairs: QAPair[];
+  answers: AskAnswer[];
+  setAnswers: Dispatch<SetStateAction<AskAnswer[]>>;
 }
 
-export default function QAView({ pairs }: Props) {
+export default function QAView({ jobId, pairs, answers, setAnswers }: Props) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const toggle = (id: string) => {
@@ -25,13 +29,16 @@ export default function QAView({ pairs }: Props) {
       <div style={{ marginBottom: 20 }}>
         <div className="section-kicker">Q&amp;A</div>
         <h2 style={{ marginTop: 12, fontFamily: "Syne, sans-serif", fontWeight: 800, fontSize: "clamp(1.5rem, 2.5vw, 2rem)", textTransform: "uppercase", lineHeight: 1.15 }}>
-          Practice questions.
+          Ask the lecture anything.
         </h2>
         <p style={{ marginTop: 10, color: "var(--ink-soft)", fontSize: "1rem" }}>
           Every answer stays tied to source timestamps so the model does not get to freestyle.
         </p>
       </div>
 
+      <AskLecture jobId={jobId} answers={answers} setAnswers={setAnswers} />
+
+      {pairs.length > 0 ? <h3 style={{ margin: "28px 0 14px", fontWeight: 800 }}>Practice questions</h3> : null}
       <div className="qa-stack">
         {pairs.map((pair, index) => {
           const open = expanded.has(pair.id);

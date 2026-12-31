@@ -101,6 +101,26 @@ export async function getOutput(jobId: string, outputType: string): Promise<Gene
   return res.json();
 }
 
+export interface AskAnswer {
+  question: string;
+  answer: string;
+  answered: boolean;
+  source_timestamps: Array<{ start: number; end: number }>;
+}
+
+export async function askLecture(jobId: string, question: string): Promise<AskAnswer> {
+  const res = await fetch(`${API_BASE}/jobs/${jobId}/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(typeof err.detail === "string" ? err.detail : "Could not get an answer. Please try again.");
+  }
+  return res.json();
+}
+
 export function formatTimestamp(seconds: number): string {
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
