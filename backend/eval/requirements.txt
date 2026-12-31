@@ -1,0 +1,7 @@
+# pip install -r eval/requirements.txt   (on top of backend/requirements.txt)
+jiwer
+rouge-score
+numpy
+# Only for the open / fine-tuned embedders and BERTScore (large downloads):
+# sentence-transformers
+# bert-score

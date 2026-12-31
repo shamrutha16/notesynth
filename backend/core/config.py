@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     llm_provider: str = os.getenv("LLM_PROVIDER", "openai")
     llm_model: str = os.getenv("LLM_MODEL", "gpt-4o")
     llm_temperature: float = float(os.getenv("LLM_TEMPERATURE", "0.2"))
+    llm_reasoning_effort: str = os.getenv("LLM_REASONING_EFFORT", "low")  # newer OpenAI models only
     embedding_model: str = "text-embedding-3-small"
     whisper_model: str = os.getenv("WHISPER_MODEL", "tiny")
     whisper_device: str = os.getenv("WHISPER_DEVICE", "cpu")

@@ -39,12 +39,23 @@ from models.schemas import (
 logger = logging.getLogger(__name__)
 
 OPTION_KEYS = ("A", "B", "C", "D")
-CHUNK_REF_RE = re.compile(r"\[\s*(c\d{4}(?:\s*[,;]\s*c\d{4})*)\s*\]")
+# [c0003], [c0003, c0004] and ranges such as [c0000-c0006]
+CHUNK_REF_RE = re.compile(r"\[\s*(c\d{4}(?:\s*(?:[,;\-\u2013\u2014]|to)\s*c\d{4})*)\s*\]", re.I)
+CHUNK_RANGE_RE = re.compile(r"c(\d{4})(?:\s*(?:[\-\u2013\u2014]|to)\s*c(\d{4}))?", re.I)
 RAW_TS_RE = re.compile(r"\[\d{1,3}:\d{2}\s*-\s*\d{1,3}:\d{2}\]")
 
 
 class GenerationError(Exception):
     pass
+
+
+def ref_ids(refs: str) -> List[str]:
+    """"c0001, c0003-c0005" -> ["c0001", "c0003", "c0004", "c0005"]"""
+    ids: List[str] = []
+    for first, last in CHUNK_RANGE_RE.findall(refs):
+        lo, hi = int(first), int(last or first)
+        ids.extend(f"c{i:04d}" for i in range(lo, hi + 1))
+    return ids
 
 
 # ----------------------------------------------------------------------------
@@ -141,8 +152,7 @@ def render_citations(text: str, by_id: Dict[str, Unit]) -> str:
     text = RAW_TS_RE.sub("", text)
 
     def repl(m: re.Match) -> str:
-        ids = [i.strip() for i in re.split(r"[,;]", m.group(1))]
-        ts = timestamps_for(ids, by_id)
+        ts = timestamps_for(ref_ids(m.group(1)), by_id)
         return " ".join(f"[{fmt_ts(t['start'])}-{fmt_ts(t['end'])}]" for t in ts)
 
     text = CHUNK_REF_RE.sub(repl, text)
@@ -240,16 +250,29 @@ def call_llm(system: str, user: str) -> str:
     raise GenerationError("No LLM API key configured (set OPENAI_API_KEY or ANTHROPIC_API_KEY)")
 
 
+# Optional hook for eval/evaluate.py: called as on_usage(model, input_tokens, output_tokens)
+on_usage = None
+
+
+def _openai_limits(model: str) -> dict:
+    """GPT-4-era models take max_tokens + temperature; newer reasoning models take
+    max_completion_tokens (which includes hidden reasoning) and an effort level."""
+    if model.startswith(("gpt-4", "gpt-3.5")):
+        return {"max_tokens": 4096, "temperature": settings.llm_temperature}
+    return {"max_completion_tokens": 16000, "extra_body": {"reasoning_effort": settings.llm_reasoning_effort}}
+
+
 def _openai(system: str, user: str) -> str:
     from openai import OpenAI
     client = OpenAI(api_key=settings.openai_api_key, timeout=settings.llm_timeout_s, max_retries=2)
     r = client.chat.completions.create(
         model=settings.llm_model,
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        temperature=settings.llm_temperature,
-        max_tokens=4096,
         response_format={"type": "json_object"},
+        **_openai_limits(settings.llm_model),
     )
+    if on_usage and r.usage:
+        on_usage(settings.llm_model, r.usage.prompt_tokens, r.usage.completion_tokens)
     return r.choices[0].message.content
 
 
@@ -301,7 +324,7 @@ The transcript is split into chunks, each labelled [chunk_id | MM:SS-MM:SS].
 GROUNDING RULES (most important):
 - Use ONLY information stated in the transcript. Never add outside facts, examples or formulas the lecturer did not give.
 - Every item has a "chunks" list with the ids of the chunks that support it, e.g. ["c0003", "c0004"]. Only use ids that appear in this section.
-- In markdown text (notes content, summary) cite inline with chunk ids in square brackets, e.g. "Gradient descent minimises loss [c0003]." Never write timestamps yourself.
+- In markdown text (notes content, summary) cite inline with chunk ids in square brackets, e.g. "Gradient descent minimises loss [c0003]." Never write timestamps yourself, and never write a range such as [c0001-c0004].
 - Transcripts come from speech recognition and may contain mis-heard words; silently correct obvious ASR errors in technical terms, but do not invent content.
 
 Return ONE JSON object with exactly these keys:
@@ -376,7 +399,7 @@ def _parse_section(data: dict, keys: List[str], section: Section) -> SectionResu
     if "summary" in keys:
         raw = data.get("summary")
         if isinstance(raw, str):  # tolerate {"summary": "..."} by reading its inline refs
-            refs = [i.strip() for m in CHUNK_REF_RE.findall(raw) for i in re.split(r"[,;]", m)]
+            refs = [i for m in CHUNK_REF_RE.findall(raw) for i in ref_ids(m)]
             raw = {"summary": raw, "chunks": refs}
         try:
             s = RawSummary.model_validate(raw or {})

@@ -29,9 +29,14 @@ class FakeEmbed:
 class FakeLLM:
     def __init__(self):
         self.reply = {"answered": True, "answer": "It follows the slope.", "chunks": ["c0000"]}
+        self.check = None  # verdicts; default: every sentence is backed by a real quote
         self.user = ""
 
     def __call__(self, system, user):
+        if system == ask.CHECK_SYSTEM:
+            n = len(re.findall(r"^\d+\. ", user, re.M))
+            quote = {"verdict": "supported", "quote": "today we discuss"}
+            return json.dumps({"sentences": self.check if self.check is not None else [{"n": i + 1, **quote} for i in range(n)]})
         self.user = user
         return json.dumps(self.reply)
 
@@ -111,3 +116,25 @@ def test_errors(llm, monkeypatch):
     assert post(job_id, "What is gradient descent?").status_code == 503
     monkeypatch.setattr(routes, "llm_available", lambda: False)
     assert post(job_id, "What is gradient descent?").status_code == 503
+
+
+def test_sentences_the_lecture_does_not_support_are_removed(llm):
+    llm.reply = {"answered": True, "chunks": ["c0000"], "answer":
+                 "The lecture discusses gradient descent. It was invented by Cauchy. It makes machines smart. "
+                 "The lecture does not cover its history."}
+    llm.check = [
+        {"n": 1, "verdict": "supported", "quote": "Today we discuss gradient descent."},
+        {"n": 2, "verdict": "unsupported"},
+        {"n": 3, "verdict": "supported", "quote": "tasks in a way we would consider smart"},  # quote is not in the lecture
+        {"n": 4, "verdict": "gap"},
+    ]
+    r = post(make_job(), "What is gradient descent?").json()
+    assert r["answered"] is True
+    assert r["answer"] == "The lecture discusses gradient descent. The lecture does not cover its history."
+
+
+@pytest.mark.parametrize("check", [[], [{"n": 1, "verdict": "unsupported"}], [{"n": 1, "verdict": "gap"}], [{"n": 9, "verdict": "supported", "quote": "today we discuss"}], ["bad"]])
+def test_answer_with_nothing_supported_is_not_shown(llm, check):
+    llm.check = check
+    r = post(make_job(), "What is gradient descent?").json()
+    assert r["answered"] is False and r["answer"] == ask.NOT_COVERED

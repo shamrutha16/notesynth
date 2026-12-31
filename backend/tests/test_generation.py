@@ -141,3 +141,9 @@ def test_invalid_json_retried_once(monkeypatch):
     replies = iter(["not json at all", '```json\n{"ok": 1}\n```'])
     monkeypatch.setattr(gen, "call_llm", lambda s, u: next(replies))
     assert gen.call_llm_json("sys", "user") == {"ok": 1}
+
+
+@pytest.mark.parametrize("ref", ["[c0000-c0002]", "[c0000 \u2013 c0002]", "[c0000 to c0002]", "[c0000, c0001-c0002]", "[c0000, c0001, c0002]"])
+def test_chunk_id_ranges_become_timestamps(ref):
+    by_id = {f"c{i:04d}": gen.Unit(f"c{i:04d}", i * 60, i * 60 + 60, "x") for i in range(3)}
+    assert gen.render_citations(f"All of it {ref}.", by_id) == "All of it [00:00-03:00]."
